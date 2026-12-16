@@ -69,7 +69,7 @@
   <button class="nav" id="bReview"><span class="i">↻</span><span class="t">Repaso</span><span class="badge" id="rc"></span></button>
   <button class="nav" id="bProg"><span class="i">📊</span><span class="t">Progreso</span></button>
   <button class="nav" id="bCfg"><span class="i">⚙️</span><span class="t">Ajustes</span></button>
-  <div class="foot"><a href="privacidad.html" target="_blank" style="color:var(--page-mut)">Privacidad</a> · ORUS Learning v1.1.7</div>
+  <div class="foot"><a href="privacidad.html" target="_blank" style="color:var(--page-mut)">Privacidad</a> · ORUS Learning v1.2.0</div>
  </nav>
  <section class="mid">
   <div id="main">
@@ -1782,5 +1782,49 @@ const _ss4=setupScreen;setupScreen=function(step){step=step||1;
   return say('Último paso: crea una cuenta para que tu progreso nunca se pierda. Si prefieres, puedes hacerlo después.','idle')}
  _ss4(step);
  if(step===3){const go=$('go');if(go){const g=go.previousElementSibling;if(g&&g.classList.contains('gsec'))g.remove();go.innerHTML='';btn('Siguiente',()=>setupScreen(4),'block',go)}}};
+
+
+// ===== v1.2.0: voz natural sin internet (Piper) =====
+S.piper=Object.assign({on:false,es:'es_MX-claude-high',en:'en_US-kristin-medium',ready:{}},S.piper||{});
+const PVOICES={es:[['es_MX-claude-high','Claude · México (calidad alta)'],['es_MX-ald-medium','Ald · México']],en:[['en_US-kristin-medium','Kristin · EE. UU. (tono más agudo)'],['en_US-john-medium','John · EE. UU. (tono más grave)']]};
+let TTSMOD=null;async function ttsLib(){if(!TTSMOD)TTSMOD=await import('https://cdn.jsdelivr.net/npm/@diffusionstudio/vits-web/+esm');return TTSMOD}
+const PCACHE=new Map();let PQ=0,PFAIL=false;
+const usePiper=l=>!PFAIL&&S.piper.on&&!!S.piper.ready[S.piper[l]];
+const pClean=(s,l)=>fixName(String(s)).replace(/\bXP\b/g,l==='en'?'experience':'experiencia').replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu,'').trim();
+async function piperWav(text,l){const id=S.piper[l],k=id+'|'+text;if(PCACHE.has(k))return PCACHE.get(k);const t=await ttsLib();const w=await t.predict({text,voiceId:id});const u=URL.createObjectURL(w);PCACHE.set(k,u);
+ if(PCACHE.size>80){const f=PCACHE.keys().next().value;URL.revokeObjectURL(PCACHE.get(f));PCACHE.delete(f)}return u}
+async function piperSay(parts,after,rate){const my=++PQ;const items=parts.map(p=>[pClean(p[0],p[1]),p[1]]).filter(p=>p[0]);if(!items.length)return set(after||'idle');
+ const jobs=items.map(p=>piperWav(p[0],p[1]));let iv=setInterval(()=>{pulse=Math.max(pulse,.4+Math.random()*.5)},120);
+ try{for(let i=0;i<jobs.length;i++){const url=await jobs[i];if(my!==PQ){clearInterval(iv);return}
+   await new Promise(res=>{const a=new Audio(url);aiAudio=a;a.playbackRate=rate||S.vc.rate||1.05;try{a.preservesPitch=true}catch(e){}a.onended=res;a.onerror=res;a.play().catch(res)});if(my!==PQ){clearInterval(iv);return}}}
+ catch(e){clearInterval(iv);if(my!==PQ)return;PFAIL=true;toast('La voz sin internet falló; uso la voz del navegador.');return _sayP2(parts,after)}
+ clearInterval(iv);if(my===PQ)set(after||'idle')}
+try{const _cancelP=speechSynthesis.cancel.bind(speechSynthesis);speechSynthesis.cancel=()=>{PQ++;try{if(aiAudio)aiAudio.pause()}catch(e){}_cancelP()}}catch(e){}
+const _sayP2=say;say=function(parts,after,mood){if(typeof parts==='string')parts=[[parts,'es']];if(!Array.isArray(parts))return _sayP2(parts,after,mood);
+ const sp=parts.flatMap(p=>Array.isArray(p)&&typeof p[0]==='string'&&p[0].split(/\s+/).length>3?splitLang(p[0],p[1]):[p]);const ls=[...new Set(sp.map(p=>p[1]))];
+ if(!ls.length||!ls.every(usePiper))return _sayP2(parts,after,mood);
+ speechSynthesis.cancel();const shown=sp.map(p=>p[1]==='en'?'"'+p[0]+'"':p[0]).join(' ');const go=()=>{set('talk',shown);piperSay(sp,after)};if(mood){set(mood);setTimeout(go,120)}else go()};
+const _enP=en;en=function(txt,rate){if(!usePiper('en'))return _enP(txt,rate);speechSynthesis.cancel();set('talk');piperSay([[txt,'en']],'idle',rate?rate*(S.vc.rate||1.05)/1:undefined)};
+async function piperDownload(onp){const t=await ttsLib();const all=await t.voices().catch(()=>null);
+ for(const l of ['es','en']){const id=S.piper[l];if(all&&!all.some(v=>(v.key||v.id||v)===id)&&!(all[id]))throw new Error('La voz '+id+' no está disponible.');if(S.piper.ready[id])continue;
+  await t.download(id,p=>onp(l,p));S.piper.ready[id]=1;save()}}
+if(S.piper.on)ttsLib().then(t=>t.stored()).then(list=>{const r={};(list||[]).forEach(id=>r[id]=1);S.piper.ready=r;save()}).catch(()=>{});
+const _set7=settingsPage;settingsPage=function(){_set7();const c=document.createElement('div');c.className='rcard';
+ const opt=l=>PVOICES[l].map(v=>`<option value="${v[0]}" ${S.piper[l]===v[0]?'selected':''}>${v[1]}${S.piper.ready[v[0]]?' ✓':''}</option>`).join('');
+ c.innerHTML=`<h4>Voz natural sin internet <span style="font-size:11px;color:var(--page-gold);font-weight:700;margin-left:6px">NUEVO</span></h4>
+ <div class="sub" style="margin-bottom:0">Descarga una voz natural una sola vez y ORUS sonará igual de bien en cualquier navegador (Firefox, Opera, Chrome, Edge), incluso sin internet. Cada voz pesa entre 60 y 115 MB.</div>
+ <label class="chk" style="margin-top:12px"><input type="checkbox" id="pOn"> Usar la voz sin internet</label>
+ <label>Voz en español</label><select id="pEs">${opt('es')}</select><label>Voz en inglés</label><select id="pEn">${opt('en')}</select>
+ <div class="mb" style="margin-top:12px;display:none" id="pBarW"><i id="pBar" style="width:0%;background:var(--page-cyan)"></i></div><div class="note" id="pSt" style="margin-top:8px;font-size:12px;color:var(--page-mut)"></div><div id="pB"></div>`;
+ const vc=$('vEn')&&$('vEn').closest('.rcard');if(vc)vc.after(c);else P.appendChild(c);
+ const st=()=>{const r=['es','en'].every(l=>S.piper.ready[S.piper[l]]);$('pSt').textContent=r?(S.piper.on?'✓ Voces descargadas y activas.':'✓ Voces descargadas. Activa la casilla para usarlas.'):'Las voces elegidas todavía no se han descargado.';return r};
+ $('pOn').checked=S.piper.on;st();
+ $('pOn').onchange=()=>{if($('pOn').checked&&!st()){$('pOn').checked=false;return toast('Primero descarga las voces con el botón de abajo.')}S.piper.on=$('pOn').checked;PFAIL=false;save();st();if(S.piper.on)say([['¡Así sueno ahora, sin internet!','es'],['Nice to meet you!','en']],'idle','happy')};
+ $('pEs').onchange=()=>{S.piper.es=$('pEs').value;save();st()};$('pEn').onchange=()=>{S.piper.en=$('pEn').value;save();st()};
+ const db=btn('Descargar voces',async()=>{db.disabled=true;$('pBarW').style.display='';try{await piperDownload((l,p)=>{const pc=p&&p.total?Math.round(p.loaded*100/p.total):0;$('pBar').style.width=pc+'%';$('pSt').textContent=`Descargando voz en ${l==='es'?'español':'inglés'}… ${pc}%`});
+   S.piper.on=true;PFAIL=false;save();$('pOn').checked=true;st();$('pBarW').style.display='none';say([['¡Listo! Ya tengo mi voz natural, sin internet.','es'],['Let us keep learning!','en']],'idle','happy')}
+  catch(e){$('pSt').textContent='No se pudo descargar: '+e.message;$('pBarW').style.display='none'}finally{db.disabled=false}},'',$('pB'));
+ btn('Escuchar',()=>{if(!st())return toast('Descarga las voces primero.');const was=S.piper.on;S.piper.on=true;say([['Hola, soy Orus. Vamos a aprender juntos.','es'],['Hello! I am Orus.','en']],'idle','happy');S.piper.on=was},'ghost',$('pB'))};
+(function(){const ua=navigator.userAgent;if((/firefox/i.test(ua)||/OPR\/|Opera|OPX/i.test(ua))&&!S.piper.on&&!sessionStorage.getItem('orusPip')){sessionStorage.setItem('orusPip','1');setTimeout(()=>toast('Consejo: en Ajustes → "Voz natural sin internet" puedes descargar una voz natural que funciona en este navegador.'),8000)}})();
 
 chrome();</script></body></html>

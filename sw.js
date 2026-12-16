@@ -1,4 +1,4 @@
-const V='orus-v1.1.7-cloud';const FILES=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./privacidad.html'];
+const V='orus-v1.2.0-voice';const FILES=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./privacidad.html'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))));self.clients.claim()});
-self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||!e.request.url.startsWith(self.location.origin))return;e.respondWith(fetch(e.request).then(r=>{const c=r.clone();caches.open(V).then(x=>x.put(e.request,c));return r}).catch(()=>caches.match(e.request)))});
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const u=e.request.url;if(!u.startsWith(self.location.origin)&&!u.startsWith('https://cdn.jsdelivr.net/'))return;e.respondWith(fetch(e.request).then(r=>{const c=r.clone();caches.open(V).then(x=>x.put(e.request,c));return r}).catch(()=>caches.match(e.request)))});
