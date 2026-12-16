@@ -33,6 +33,30 @@
 @media(max-width:820px){.rail .stage{height:160px!important;padding-top:34px}}
 .rail .aura{top:calc(50% + 23px)}@media(max-width:820px){.rail .aura{top:calc(50% + 17px)}}
 .rail .bubble{max-height:190px;overflow-y:auto;flex-shrink:0;scrollbar-width:thin}.rail>*{flex-shrink:0}
+.auth{max-width:440px;margin:10px auto 0;background:linear-gradient(180deg,#0a0f1e,#05070d);border:1.5px solid rgba(95,140,255,.45);border-radius:24px;padding:30px 28px;box-shadow:inset 0 0 30px rgba(138,77,255,.12),0 0 34px rgba(60,90,255,.15)}
+.auth .ah{text-align:center;margin-bottom:22px}.auth .ah h2{margin:12px 0 4px;font-size:24px}.auth .ah p{margin:0;color:var(--page-mut);font-size:14px;line-height:1.5}
+.auth .am{width:58px;height:58px;margin:0 auto;border-radius:50%;background:radial-gradient(circle at 50% 42%,#0a1440,#050a26 55%,#02040f);box-shadow:inset 0 0 0 1.5px rgba(95,140,255,.6),inset -4px -5px 10px rgba(138,77,255,.45),0 0 20px rgba(60,90,255,.4);position:relative}
+.auth .am:before,.auth .am:after{content:"";position:absolute;top:16px;width:6px;height:20px;border-radius:4px;background:var(--orus-eye,#d8f6ff);box-shadow:0 0 8px var(--orus-eyeg,#5fd4ff)}.auth .am:before{left:19px}.auth .am:after{left:32px}
+.atabs{display:grid;grid-template-columns:1fr 1fr;background:#05070d;border:1px solid var(--page-line);border-radius:12px;padding:4px;margin-bottom:18px}
+.atabs button{background:none;border:0;color:var(--page-mut);padding:10px;border-radius:9px;font-weight:700;font-size:14px;cursor:pointer;transition:all .2s}.atabs button.on{background:linear-gradient(90deg,rgba(95,212,255,.18),rgba(138,77,255,.18));color:#fff;box-shadow:inset 0 0 0 1px rgba(95,212,255,.35)}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;background:#fff;color:#1f1f1f;border:0;border-radius:12px;padding:13px;font-size:15px;font-weight:700;cursor:pointer;transition:transform .15s,box-shadow .15s}.gbtn:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(255,255,255,.12)}
+.gbtn svg{width:20px;height:20px}
+.adiv{display:flex;align-items:center;gap:12px;color:var(--page-mut);font-size:12px;margin:18px 0}.adiv:before,.adiv:after{content:"";flex:1;height:1px;background:var(--page-line)}
+.afield{position:relative;margin-bottom:12px}.afield .ico{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--page-mut);display:flex}.afield .ico .oi{width:18px;height:18px}
+.afield input{width:100%;background:#05070d!important;border:1px solid var(--page-line)!important;border-radius:12px!important;padding:14px 44px 14px 44px!important;font-size:15px!important;color:#fff;transition:border-color .2s,box-shadow .2s}
+.afield input:focus{outline:none;border-color:var(--page-cyan)!important;box-shadow:0 0 0 3px rgba(95,212,255,.15)}
+.afield .eye2{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--page-mut);cursor:pointer;font-size:12px;padding:6px}
+.abtn{width:100%;background:linear-gradient(90deg,#5fd4ff,#8a7dff);color:#021018;border:0;border-radius:12px;padding:14px;font-size:15px;font-weight:800;cursor:pointer;margin-top:6px;transition:filter .15s,transform .15s}.abtn:hover{filter:brightness(1.08);transform:translateY(-1px)}.abtn:disabled{opacity:.5;cursor:wait}
+.alink{background:none;border:0;color:var(--page-cyan);font-size:13px;cursor:pointer;padding:8px 0;display:block;margin:6px auto 0}
+.amsg{min-height:20px;font-size:13px;text-align:center;margin-top:10px}
+.aperks{display:grid;gap:8px;margin-top:20px;padding-top:16px;border-top:1px solid var(--page-line);font-size:13px;color:var(--page-txt)}.aperks div{display:flex;gap:8px;align-items:center}.aperks .oi{color:var(--page-ok)}
+.askip{background:none;border:0;color:var(--page-mut);font-size:13px;cursor:pointer;display:block;margin:16px auto 0;text-decoration:underline}
+.aprof{display:flex;align-items:center;gap:14px;margin-bottom:16px}.aprof .av{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#5fd4ff,#8a4dff);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:#021018;overflow:hidden}.aprof .av img{width:100%;height:100%;object-fit:cover}
+.newsC{margin-top:6px;background:linear-gradient(180deg,#0a0f1e,#05070d);border:1px solid rgba(95,140,255,.35);border-radius:16px;padding:14px 16px}
+.newsC h4{margin:0 0 10px;font-size:13px;letter-spacing:1.5px;color:var(--page-cyan);text-transform:uppercase}
+.newsC .ni{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--page-line);font-size:13px;line-height:1.45;color:var(--page-txt)}.newsC .ni:first-of-type{border-top:0;padding-top:0}
+.newsC .ni .tg{flex:0 0 auto;font-size:10px;font-weight:800;letter-spacing:1px;padding:2px 7px;border-radius:6px;height:fit-content;margin-top:2px}
+.newsC .tg.new{background:rgba(61,220,151,.15);color:var(--page-ok)}.newsC .tg.soon{background:rgba(255,200,87,.15);color:var(--page-gold)}.newsC .tg.info{background:rgba(95,212,255,.15);color:var(--page-cyan)}
 @keyframes ring{0%{transform:scale(.9);opacity:.9}100%{transform:scale(1.35);opacity:0}}@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}@media(max-width:440px){.games{grid-template-columns:1fr}.brk{grid-template-columns:repeat(3,1fr)}}@media (prefers-reduced-motion:reduce){.mini .o,.node.cur::after{animation:none}}</style></head><body>
 <div id="toast"></div>
 
@@ -45,7 +69,7 @@
   <button class="nav" id="bReview"><span class="i">↻</span><span class="t">Repaso</span><span class="badge" id="rc"></span></button>
   <button class="nav" id="bProg"><span class="i">📊</span><span class="t">Progreso</span></button>
   <button class="nav" id="bCfg"><span class="i">⚙️</span><span class="t">Ajustes</span></button>
-  <div class="foot"><a href="privacidad.html" target="_blank" style="color:var(--page-mut)">Privacidad</a> · ORUS Learning v1.1.3</div>
+  <div class="foot"><a href="privacidad.html" target="_blank" style="color:var(--page-mut)">Privacidad</a> · ORUS Learning v1.1.5</div>
  </nav>
  <section class="mid">
   <div id="main">
@@ -1690,5 +1714,55 @@ const _welL=welcome;welcome=function(){_welL();if(DEV_ES||S.uiForce==='es')retur
  const wb=$('wb');if(wb&&!$('enNote')){wb.insertAdjacentHTML('afterbegin',`<div id="enNote" class="read" style="text-align:left;font-size:14px;margin-bottom:12px;border-color:var(--page-gold)"><b>Heads up:</b> right now ORUS offers one course, <b>English for Spanish speakers</b>, so lessons and explanations are in Spanish. Courses for English speakers (Spanish, French, German and more) are coming soon.<br><span style="color:var(--page-mut)">Aviso: por ahora el curso disponible es inglés para hispanohablantes.</span></div>`);
   const sw=document.createElement('button');sw.className='btn ghost block';sw.textContent='Mostrar en español';sw.onclick=()=>{S.uiForce='es';save();welcome()};wb.appendChild(sw)}
  set('idle','Welcome to ORUS Learning! For now, the available course is English for Spanish speakers.')};
+
+
+// ===== v1.1.4: pronunciar "Orus" + inicio de sesión moderno =====
+const fixName=s=>String(s).replace(/\bORUS\b/g,'Orus').replace(/\bO\.R\.U\.S\.?/g,'Orus');
+try{const _spk2=speechSynthesis.speak.bind(speechSynthesis);speechSynthesis.speak=u=>{try{u.text=fixName(u.text)}catch(e){}_spk2(u)}}catch(e){}
+const _aiSp=aiSpeak;aiSpeak=function(text,after){return _aiSp(fixName(text),after)};
+const GSVG='<svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
+accountPage=function(back){showMain('page');nav('bAcc');const msg=(t,ok)=>{const m=$('amsg');if(m){m.textContent=t;m.style.color=ok===1?'var(--page-ok)':ok===2?'var(--page-cyan)':'var(--page-bad)'}};
+ if(USER){const nm=USER.displayName||(S.profile&&S.profile.name)||USER.email||'';
+  P.innerHTML=`<div class="auth"><div class="aprof"><div class="av">${USER.photoURL?`<img src="${esc(USER.photoURL)}" referrerpolicy="no-referrer">`:esc((nm[0]||'O').toUpperCase())}</div><div><div style="font-size:18px;font-weight:700;color:#fff">${esc(nm)}</div><div class="sub" style="margin:2px 0 0">${esc(USER.email||'')}</div></div></div>
+  <div class="read" style="border-color:var(--page-ok);font-size:14px">☁ Tu progreso se guarda automáticamente en la nube${LASTSYNC?' · último guardado '+new Date(LASTSYNC).toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'}):''}.</div>
+  <div class="aperks"><div>✓ ${(S.xp||0).toLocaleString('es')} XP y 🪙 ${(S.coins||0).toLocaleString('es')} monedas guardadas</div><div>✓ Lecciones, logros, tienda y diario sincronizados</div><div style="color:var(--page-mut)">Tu clave de Gemini no se sube: en cada equipo se pega una vez.</div></div>
+  <button class="abtn" id="aSave" style="margin-top:18px">Guardar ahora</button><button class="alink" id="aOut">Cerrar sesión</button>${back?'<button class="askip" id="aBack">Continuar</button>':''}<div class="amsg" id="amsg"></div></div>`;
+  $('aSave').onclick=()=>pushCloud().then(()=>msg('☁ Guardado',1));
+  $('aOut').onclick=async()=>{await pushCloud();await FBA.signOut();USER=null;S.cloudUid='';save();toast('Sesión cerrada');accountPage(back)};if(back)$('aBack').onclick=back;
+  return say('Tu progreso está a salvo en tu cuenta.','idle','happy')}
+ let mode='in';const draw=()=>{P.innerHTML=`<div class="auth"><div class="ah"><div class="am"></div><h2>${mode==='in'?'Bienvenido de nuevo':'Crea tu cuenta'}</h2><p>${mode==='in'?'Inicia sesión para seguir donde te quedaste, en cualquier dispositivo.':'Guarda tu progreso en la nube. Es gratis y toma 10 segundos.'}</p></div>
+  <div class="atabs"><button id="tIn" class="${mode==='in'?'on':''}">Iniciar sesión</button><button id="tUp" class="${mode==='up'?'on':''}">Crear cuenta</button></div>
+  <button class="gbtn" id="aG">${GSVG}Continuar con Google</button><div class="adiv">o con tu correo</div>
+  <div class="afield"><span class="ico">👤</span><input type="text" id="em" autocomplete="email" placeholder="Correo electrónico"></div>
+  <div class="afield"><span class="ico">🔒</span><input type="password" id="pw" autocomplete="${mode==='in'?'current-password':'new-password'}" placeholder="${mode==='in'?'Contraseña':'Contraseña (mínimo 6 caracteres)'}"><button class="eye2" id="pwT" type="button">Mostrar</button></div>
+  <button class="abtn" id="aGo">${mode==='in'?'Iniciar sesión':'Crear cuenta'}</button>${mode==='in'?'<button class="alink" id="aFg">¿Olvidaste tu contraseña?</button>':''}<div class="amsg" id="amsg"></div>
+  <div class="aperks"><div>✓ Nunca pierdas tu progreso, tus monedas ni tus compras</div><div>✓ Sigue estudiando en otra PC, en la web o en la app</div><div>✓ Sin anuncios y sin costo</div></div>
+  ${back?'<button class="askip" id="aSkip">Ahora no, continuar sin cuenta</button>':''}</div>`;
+  $('tIn').onclick=()=>{mode='in';draw()};$('tUp').onclick=()=>{mode='up';draw()};
+  $('pwT').onclick=()=>{const i=$('pw');i.type=i.type==='password'?'text':'password';$('pwT').textContent=i.type==='password'?'Mostrar':'Ocultar'};
+  const busy=b=>P.querySelectorAll('.abtn,.gbtn').forEach(x=>x.disabled=b);
+  const go=async fn=>{busy(true);msg('Conectando...',2);try{await fbInit();await fn();msg('¡Listo!',1);setTimeout(()=>accountPage(back),600)}catch(e){msg(fbErr(e),0)}finally{busy(false)}};
+  $('aG').onclick=()=>go(async()=>{const pr=new firebase.auth.GoogleAuthProvider();try{await FBA.signInWithPopup(pr)}catch(e){if(/popup-blocked|operation-not-supported/.test(e.code||''))await FBA.signInWithRedirect(pr);else throw e}});
+  $('aGo').onclick=()=>go(()=>mode==='in'?FBA.signInWithEmailAndPassword($('em').value.trim(),$('pw').value):FBA.createUserWithEmailAndPassword($('em').value.trim(),$('pw').value));
+  $('pw').onkeydown=e=>{if(e.key==='Enter')$('aGo').click()};
+  if($('aFg'))$('aFg').onclick=async()=>{const m=$('em').value.trim();if(!m)return msg('Escribe tu correo arriba primero.',0);try{await fbInit();await FBA.sendPasswordResetEmail(m);msg('Te mandé un correo para cambiar tu contraseña.',1)}catch(e){msg(fbErr(e),0)}};
+  if(back)$('aSkip').onclick=back};
+ draw();say('Si inicias sesión, tu progreso nunca se pierde, aunque cambies de computadora.','idle')};
+
+
+// ===== v1.1.5: novedades, "XP" hablado y velocidad 1.05 =====
+if(S.vc.rateV!==2){S.vc.rate=1.05;S.vc.rateV=2;save()}
+try{const _spk3=speechSynthesis.speak.bind(speechSynthesis);speechSynthesis.speak=u=>{try{const en=/^en/i.test(u.lang||'');u.text=String(u.text).replace(/\bXP\b/g,en?'experience':'experiencia').replace(/🪙/g,'')}catch(e){}_spk3(u)}}catch(e){}
+const _aiSp2=aiSpeak;aiSpeak=function(text,after){return _aiSp2(String(text).replace(/\bXP\b/g,'experiencia'),after)};
+// Novedades: edita esta lista para anunciar cosas. Cuando ya no apliquen, bórralas.
+const NEWS={es:[['new','Nuevo','Cuentas en la nube: inicia sesión y no pierdas tu progreso.'],['soon','Pronto','Más idiomas: francés, alemán, italiano, portugués y más.']],
+ en:[['info','Info','Current course: English for Spanish speakers.'],['soon','Soon','Courses for English speakers: Spanish, French, German and more.'],['new','New','Cloud accounts: sign in and never lose your progress.']]};
+function newsCard(){let c=$('newsC');const items=(DEV_ES||S.uiForce==='es')?NEWS.es:NEWS.en;
+ if(!WEL||!items.length){if(c)c.remove();return}
+ if(!c){c=document.createElement('div');c.id='newsC';c.className='newsC';const b=$('bub');b.after(c)}
+ c.innerHTML=`<h4>${(DEV_ES||S.uiForce==='es')?'Novedades':'News'}</h4>`+items.map(i=>`<div class="ni"><span class="tg ${i[0]}">${esc(i[1]).toUpperCase()}</span><span>${esc(i[2])}</span></div>`).join('')}
+const _welN=welcome;welcome=function(){_welN();const n=$('enNote');if(n)n.remove();newsCard();
+ if(!(DEV_ES||S.uiForce==='es'))setTimeout(()=>{if(WEL)say([[S.setup?'Welcome back to Orus Learning!':'Welcome to Orus Learning! Tap start and we will set everything up together.','en']],'idle','happy')},150)};
+const _cN=chrome;chrome=function(){_cN();if(!WEL){const c=$('newsC');if(c)c.remove()}};
 
 chrome();</script></body></html>
