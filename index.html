@@ -69,7 +69,7 @@
   <button class="nav" id="bReview"><span class="i">↻</span><span class="t">Repaso</span><span class="badge" id="rc"></span></button>
   <button class="nav" id="bProg"><span class="i">📊</span><span class="t">Progreso</span></button>
   <button class="nav" id="bCfg"><span class="i">⚙️</span><span class="t">Ajustes</span></button>
-  <div class="foot"><a href="privacidad.html" target="_blank" style="color:var(--page-mut)">Privacidad</a> · ORUS Learning v1.1.6</div>
+  <div class="foot"><a href="privacidad.html" target="_blank" style="color:var(--page-mut)">Privacidad</a> · ORUS Learning v1.1.7</div>
  </nav>
  <section class="mid">
   <div id="main">
@@ -1686,7 +1686,7 @@ function accountPage(back){showMain('page');nav('');
 (function(){const nb=document.createElement('button');nb.className='nav';nb.id='bAcc';nb.innerHTML='<span class="i">👤</span><span class="t">Cuenta</span>';$('bCfg').after(nb);nb.onclick=e=>{e.stopPropagation();closePop();accountPage()}})();
 const _cC=chrome;chrome=function(){_cC();const b=$('bAcc');if(b){const t=b.querySelector('.t');if(t)t.textContent=USER?'Cuenta ☁':'Iniciar sesión'}};
 // bienvenida: ofrecer iniciar sesión
-const _wel=welcome;welcome=function(){_wel();const wb=$('wb');if(!wb)return;if(!USER){const b=btn(S.setup?'Iniciar sesión para guardar en la nube':'Ya tengo cuenta: iniciar sesión',()=>accountPage(()=>{WEL=false;S.setup?openMap():setupScreen(1)}),'ghost block',wb)}else wb.insertAdjacentHTML('beforeend',`<div class="sub center" style="margin-top:10px;color:var(--page-ok)">☁ Sesión iniciada: ${esc(USER.email||USER.displayName||'')}</div>`)};
+const _wel=welcome;welcome=function(){_wel();const wb=$('wb');if(!wb)return;if(!USER){const b=btn('Inicia sesión o crea tu cuenta para guardar en la nube',()=>accountPage(()=>{WEL=false;S.setup?openMap():setupScreen(1)}),'ghost block',wb)}else wb.insertAdjacentHTML('beforeend',`<div class="sub center" style="margin-top:10px;color:var(--page-ok)">☁ Sesión iniciada: ${esc(USER.email||USER.displayName||'')}</div>`)};
 fbInit().then(()=>FBA.getRedirectResult().catch(()=>{})).then(()=>{if($('wb')&&WEL)welcome()}).catch(()=>{});
 
 
@@ -1710,7 +1710,7 @@ const _welL=welcome;welcome=function(){_welL();if(DEV_ES||S.uiForce==='es')retur
  if(h)h.textContent=S.setup?'Welcome back'+(S.profile&&S.profile.name?', '+S.profile.name:''):'Welcome to ORUS Learning';
  if(sb)sb.textContent='Your personal AI language tutor · from A1 to native level';
  if(wl)wl.value='en';
- P.querySelectorAll('#wb .btn').forEach(b=>{const t=b.textContent;if(t==='Comenzar')b.textContent='Start';else if(t==='Continuar')b.textContent='Continue';else if(/iniciar sesión/i.test(t))b.textContent=S.setup?'Sign in to save in the cloud':'I already have an account: sign in'});
+ P.querySelectorAll('#wb .btn').forEach(b=>{const t=b.textContent;if(t==='Comenzar')b.textContent='Start';else if(t==='Continuar')b.textContent='Continue';else if(/iniciar sesión/i.test(t))b.textContent='Sign in or Sign up to save in the cloud'});
  const wb=$('wb');if(wb&&!$('enNote')){wb.insertAdjacentHTML('afterbegin',`<div id="enNote" class="read" style="text-align:left;font-size:14px;margin-bottom:12px;border-color:var(--page-gold)"><b>Heads up:</b> right now ORUS offers one course, <b>English for Spanish speakers</b>, so lessons and explanations are in Spanish. Courses for English speakers (Spanish, French, German and more) are coming soon.<br><span style="color:var(--page-mut)">Aviso: por ahora el curso disponible es inglés para hispanohablantes.</span></div>`);
   const sw=document.createElement('button');sw.className='btn ghost block';sw.textContent='Mostrar en español';sw.onclick=()=>{S.uiForce='es';save();welcome()};wb.appendChild(sw)}
  set('idle','Welcome to ORUS Learning! For now, the available course is English for Spanish speakers.')};
