@@ -45,7 +45,7 @@
   <button class="nav" id="bReview"><span class="i">↻</span><span class="t">Repaso</span><span class="badge" id="rc"></span></button>
   <button class="nav" id="bProg"><span class="i">📊</span><span class="t">Progreso</span></button>
   <button class="nav" id="bCfg"><span class="i">⚙️</span><span class="t">Ajustes</span></button>
-  <div class="foot"><a href="privacidad.html" target="_blank" style="color:var(--page-mut)">Privacidad</a> · ORUS Learning v1.1.0</div>
+  <div class="foot"><a href="privacidad.html" target="_blank" style="color:var(--page-mut)">Privacidad</a> · ORUS Learning v1.1.2</div>
  </nav>
  <section class="mid">
   <div id="main">
@@ -1664,5 +1664,31 @@ const _cC=chrome;chrome=function(){_cC();const b=$('bAcc');if(b){const t=b.query
 // bienvenida: ofrecer iniciar sesión
 const _wel=welcome;welcome=function(){_wel();const wb=$('wb');if(!wb)return;if(!USER){const b=btn(S.setup?'Iniciar sesión para guardar en la nube':'Ya tengo cuenta: iniciar sesión',()=>accountPage(()=>{WEL=false;S.setup?openMap():setupScreen(1)}),'ghost block',wb)}else wb.insertAdjacentHTML('beforeend',`<div class="sub center" style="margin-top:10px;color:var(--page-ok)">☁ Sesión iniciada: ${esc(USER.email||USER.displayName||'')}</div>`)};
 fbInit().then(()=>FBA.getRedirectResult().catch(()=>{})).then(()=>{if($('wb')&&WEL)welcome()}).catch(()=>{});
+
+
+// ===== v1.1.1: español latinoamericano + aviso de navegador =====
+if(!S.vc.esReg)S.vc.esReg='mx';
+const ESREG={mx:/es-(mx)/i,lat:/es-(mx|us|419|co|ar|cl|pe|ve|gt|cr)/i,es:/es-es/i};
+const _vforA=vforA;vforA=function(l){if(l!=='es')return _vforA(l);const list=voces.filter(v=>v.lang.toLowerCase().startsWith('es'));if(!list.length)return null;
+ const reg=S.vc.esReg||'mx',sc2=v=>vs(v)+(ESREG[reg].test(v.lang)?40:0)+(reg!=='es'&&ESREG.lat.test(v.lang)?20:0);return list.sort((a,b)=>sc2(b)-sc2(a))[0]};
+const _set6=settingsPage;settingsPage=function(){_set6();const ves=$('vEs');if(!ves)return;const lab=document.createElement('label');lab.textContent='Acento del español';const sel=document.createElement('select');sel.id='vReg';
+ sel.innerHTML='<option value="mx">Español de México</option><option value="lat">Español latinoamericano (cualquiera)</option><option value="es">Español de España</option>';sel.value=S.vc.esReg||'mx';
+ ves.previousElementSibling.before(lab);lab.after(sel);sel.onchange=()=>{S.vc.esReg=sel.value;S.vc.es='';save();ves.value='';say('¡Hola! Así sueno ahora en español.','idle','happy')}};
+(function(){const ua=navigator.userAgent,ff=/firefox/i.test(ua),op=/OPR\/|Opera|OPX/i.test(ua);if(!(ff||op)||sessionStorage.getItem('orusBr'))return;sessionStorage.setItem('orusBr','1');
+ setTimeout(()=>toast(`Para escuchar la voz natural de ORUS, abre la página en Microsoft Edge o Google Chrome. ${ff?'Firefox':'Opera'} solo tiene voces robóticas.`),2500)})();
+
+
+// ===== v1.1.2: idioma según el dispositivo =====
+const DEVLANG=((navigator.languages&&navigator.languages[0])||navigator.language||'es').slice(0,2).toLowerCase();
+const DEV_ES=DEVLANG==='es';
+const _welL=welcome;welcome=function(){_welL();if(DEV_ES||S.uiForce==='es')return;
+ const h=P.querySelector('h2'),sb=P.querySelector('.sub[style*="font-size:15px"]'),wl=$('wl');
+ if(h)h.textContent=S.setup?'Welcome back'+(S.profile&&S.profile.name?', '+S.profile.name:''):'Welcome to ORUS Learning';
+ if(sb)sb.textContent='Your personal AI language tutor · from A1 to native level';
+ if(wl)wl.value='en';
+ P.querySelectorAll('#wb .btn').forEach(b=>{const t=b.textContent;if(t==='Comenzar')b.textContent='Start';else if(t==='Continuar')b.textContent='Continue';else if(/iniciar sesión/i.test(t))b.textContent=S.setup?'Sign in to save in the cloud':'I already have an account: sign in'});
+ const wb=$('wb');if(wb&&!$('enNote')){wb.insertAdjacentHTML('afterbegin',`<div id="enNote" class="read" style="text-align:left;font-size:14px;margin-bottom:12px;border-color:var(--page-gold)"><b>Heads up:</b> right now ORUS offers one course, <b>English for Spanish speakers</b>, so lessons and explanations are in Spanish. Courses for English speakers (Spanish, French, German and more) are coming soon.<br><span style="color:var(--page-mut)">Aviso: por ahora el curso disponible es inglés para hispanohablantes.</span></div>`);
+  const sw=document.createElement('button');sw.className='btn ghost block';sw.textContent='Mostrar en español';sw.onclick=()=>{S.uiForce='es';save();welcome()};wb.appendChild(sw)}
+ set('idle','Welcome to ORUS Learning! For now, the available course is English for Spanish speakers.')};
 
 chrome();</script></body></html>
