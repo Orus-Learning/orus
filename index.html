@@ -45,7 +45,7 @@
   <button class="nav" id="bReview"><span class="i">↻</span><span class="t">Repaso</span><span class="badge" id="rc"></span></button>
   <button class="nav" id="bProg"><span class="i">📊</span><span class="t">Progreso</span></button>
   <button class="nav" id="bCfg"><span class="i">⚙️</span><span class="t">Ajustes</span></button>
-  <div class="foot"><a href="privacidad.html" target="_blank" style="color:var(--page-mut)">Privacidad</a> · ORUS Learning v1.1.2</div>
+  <div class="foot"><a href="privacidad.html" target="_blank" style="color:var(--page-mut)">Privacidad</a> · ORUS Learning v1.1.3</div>
  </nav>
  <section class="mid">
   <div id="main">
@@ -599,7 +599,7 @@ requestAnimationFrame(loop)}requestAnimationFrame(loop);
 orb.onclick=()=>say('¡Oye, eso da cosquillas!','idle','laugh');
 let voces=[];const vs=v=>{const n=v.name.toLowerCase();return(/natural|neural/.test(n)?20:0)+(/online/.test(n)?8:0)+(/google/.test(n)?6:0)+(/premium|enhanced|siri/.test(n)?6:0)};
 if('speechSynthesis' in window){const ld=()=>voces=speechSynthesis.getVoices();ld();speechSynthesis.onvoiceschanged=ld}
-const vfor=l=>{const wn=S.vc&&S.vc[l];if(wn){const v=voces.find(x=>x.name===wn);if(v)return v}return vforA(l)};const vforA=l=>voces.filter(v=>v.lang.toLowerCase().startsWith(l)).sort((a,b)=>vs(b)-vs(a))[0];
+const vfor=l=>{const wn=S.vc&&S.vc[l];if(wn){const v=voces.find(x=>x.name===wn);if(v)return v}return vforA(l)};let vforA=l=>voces.filter(v=>v.lang.toLowerCase().startsWith(l)).sort((a,b)=>vs(b)-vs(a))[0];
 const enRate=()=>({A1:.88,A2:.9,B1:.92,B2:.95,C1:.98,C2:1})[R&&R.lv||'A1'];
 function say(parts,after,mood){if(typeof parts==='string')parts=[[parts,'es']];const shown=parts.map(p=>p[1]==='en'?'"'+p[0]+'"':p[0]).join(' ');
 const go=()=>{set('talk',shown);if(!('speechSynthesis' in window)||!voces.length){setTimeout(()=>set(after||'idle'),1800);return}
@@ -840,7 +840,7 @@ return (((j.candidates||[])[0]||{}).content||{parts:[]}).parts.map(x=>x.text||''
 throw new Error('Los servidores gratuitos de Gemini están saturados en este momento. Espera unos segundos y vuelve a intentar.')}
 const parseJ=s=>{try{return JSON.parse(s)}catch(e){const m=s.match(/\{[\s\S]*\}/);return m?JSON.parse(m[0]):null}};
 const curLevel=()=>{const i=curIdx();return i>=NODES.length?'C2':NODES[i].lv};
-const persona=()=>`Eres ORUS, un tutor de idiomas virtual con forma de esfera brillante, simpático y ${['serio y amable','bromista','muy bromista'][S.humor]}. El estudiante habla ${langName(S.native)} y aprende ${langName(S.target)} (nivel CEFR ${curLevel()}). Adapta tu vocabulario y gramática a ese nivel. Cuando el estudiante se equivoque, ${S.humor?'haz una broma corta y cariñosa (nunca ofensiva) y luego':''} corrige con claridad. Sé breve. No tienes género: nunca uses adjetivos con género para hablar de ti (por ejemplo di 'me da mucho gusto' en vez de 'estoy contento').${profileTxt()}`;
+let persona=()=>`Eres ORUS, un tutor de idiomas virtual con forma de esfera brillante, simpático y ${['serio y amable','bromista','muy bromista'][S.humor]}. El estudiante habla ${langName(S.native)} y aprende ${langName(S.target)} (nivel CEFR ${curLevel()}). Adapta tu vocabulario y gramática a ese nivel. Cuando el estudiante se equivoque, ${S.humor?'haz una broma corta y cariñosa (nunca ofensiva) y luego':''} corrige con claridad. Sé breve. No tienes género: nunca uses adjetivos con género para hablar de ti (por ejemplo di 'me da mucho gusto' en vez de 'estoy contento').${profileTxt()}`;
 function aiEvalT(s,v){return Promise.race([aiEval(s,v),new Promise((_,rj)=>setTimeout(()=>rj(new Error('t')),10000))])}
 async function aiEval(s,ans){const sys=persona()+' Evalúas una respuesta de conversación dentro de una lección. Responde SOLO JSON.';
 const pr=`Pregunta de ORUS (en inglés): "${s.q}"\nObjetivo de la lección: usar estructuras como en este ejemplo: "${s.m}"\nNivel: ${s.lv}\nRespuesta del estudiante: "${ans}"\n\nDevuelve JSON: {"ok": true/false (true si responde la pregunta con sentido, de forma comprensible y razonablemente correcta para el nivel; pequeños errores de mayúsculas o puntuación no importan), "feedback": "1-2 frases en español para el estudiante: si ok, felicita mencionando algo concreto; si no, ${S.humor?'una broma corta y ':''}explica el error principal", "corrected": "versión corregida y natural de SU respuesta en inglés (si ya está bien, igual a la suya)"}`;
