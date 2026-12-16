@@ -69,7 +69,7 @@
   <button class="nav" id="bReview"><span class="i">↻</span><span class="t">Repaso</span><span class="badge" id="rc"></span></button>
   <button class="nav" id="bProg"><span class="i">📊</span><span class="t">Progreso</span></button>
   <button class="nav" id="bCfg"><span class="i">⚙️</span><span class="t">Ajustes</span></button>
-  <div class="foot"><a href="privacidad.html" target="_blank" style="color:var(--page-mut)">Privacidad</a> · ORUS Learning v1.1.5</div>
+  <div class="foot"><a href="privacidad.html" target="_blank" style="color:var(--page-mut)">Privacidad</a> · ORUS Learning v1.1.6</div>
  </nav>
  <section class="mid">
   <div id="main">
@@ -1764,5 +1764,23 @@ function newsCard(){let c=$('newsC');const items=(DEV_ES||S.uiForce==='es')?NEWS
 const _welN=welcome;welcome=function(){_welN();const n=$('enNote');if(n)n.remove();newsCard();
  if(!(DEV_ES||S.uiForce==='es'))setTimeout(()=>{if(WEL)say([[S.setup?'Welcome back to Orus Learning!':'Welcome to Orus Learning! Tap start and we will set everything up together.','en']],'idle','happy')},150)};
 const _cN=chrome;chrome=function(){_cN();if(!WEL){const c=$('newsC');if(c)c.remove()}};
+
+
+// ===== v1.1.6: inicio de sesión como paso 4 del asistente =====
+dots=function(n){return `<div class="center" style="margin:-4px 0 14px;font-size:12px;color:var(--page-mut)">Paso ${n} de 4 &nbsp; ${[1,2,3,4].map(i=>`<span style="color:${i<=n?'var(--page-cyan)':'#2a3346'}">●</span>`).join(' ')}</div>`};
+function startOptions(){showMain('entry');setBack('Cuenta',()=>setupScreen(4));$('ltitle').textContent='Configuración';
+ P.innerHTML=`<h2 class="center">¿Cómo quieres empezar?</h2>${dots(4)}<div class="sub center">${USER?'☁ Tu progreso se guardará en tu cuenta.':'Puedes iniciar sesión más tarde desde el menú.'}</div><div id="go"></div>`;const go=$('go');
+ if(S.setup)btn('Ir a mi mapa',()=>{save();openMap()},'block',go);
+ if(canPlace())btn('Hacer prueba de nivel',()=>placement(),S.setup?'ghost block':'block',go);
+ btn('Empezar desde cero (A1)',()=>{S.start=0;S.setup=true;save();openMap(true)},'ghost block',go);
+ btn('🎮 Probar los minijuegos primero',()=>{S.setup=true;save();gamesMenu()},'ghost block',go);
+ say('¡Todo listo! ¿Cómo quieres empezar?','idle','happy')}
+const _ss4=setupScreen;setupScreen=function(step){step=step||1;
+ if(step===4){if(USER)return startOptions();accountPage(startOptions);setBack('IA',()=>setupScreen(3));$('ltitle').textContent='Configuración';
+  const a=P.querySelector('.auth');if(a){a.insertAdjacentHTML('beforebegin',`<h2 class="center" style="margin-bottom:4px">Guarda tu progreso <span style="font-size:13px;color:var(--page-mut);font-weight:400">(opcional)</span></h2>${dots(4)}`);
+   const sk=$('aSkip');if(sk)sk.textContent='Ahora no, seguir sin cuenta'}
+  return say('Último paso: crea una cuenta para que tu progreso nunca se pierda. Si prefieres, puedes hacerlo después.','idle')}
+ _ss4(step);
+ if(step===3){const go=$('go');if(go){const g=go.previousElementSibling;if(g&&g.classList.contains('gsec'))g.remove();go.innerHTML='';btn('Siguiente',()=>setupScreen(4),'block',go)}}};
 
 chrome();</script></body></html>
