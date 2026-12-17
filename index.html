@@ -69,7 +69,7 @@
   <button class="nav" id="bReview"><span class="i">↻</span><span class="t">Repaso</span><span class="badge" id="rc"></span></button>
   <button class="nav" id="bProg"><span class="i">📊</span><span class="t">Progreso</span></button>
   <button class="nav" id="bCfg"><span class="i">⚙️</span><span class="t">Ajustes</span></button>
-  <div class="foot"><a href="privacidad.html" target="_blank" style="color:var(--page-mut)">Privacidad</a> · ORUS Learning v1.3.0</div>
+  <div class="foot"><a href="privacidad.html" target="_blank" style="color:var(--page-mut)">Privacidad</a> · ORUS Learning v1.4.0</div>
  </nav>
  <section class="mid">
   <div id="main">
@@ -846,7 +846,7 @@ $('bProg').onclick=e=>{e.stopPropagation();closePop();progress()};
 $('bGames').onclick=e=>{e.stopPropagation();gamesMenu()};
 $('bCfg').onclick=e=>{e.stopPropagation();closePop();S.setup?settingsPage():setupScreen(1)};
 $('bReview').onclick=e=>{e.stopPropagation();const d=due();if(!d.length){say('No tienes repasos pendientes. ¡Tu memoria está al día!','idle','happy');return}startReview()};
-const hasAI=()=>!!(S.ai&&S.ai.key);
+let hasAI=()=>!!(S.ai&&S.ai.key);
 const sleep=ms=>new Promise(z=>setTimeout(z,ms));
 async function findModel(force){if(!force&&S.ai.auto&&S.ai.model&&S.ai.checked&&Date.now()-S.ai.checked<7*DAY)return S.ai.model;
 let list=[];try{const ac=new AbortController();setTimeout(()=>ac.abort(),8000);const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200',{headers:{'x-goog-api-key':S.ai.key},signal:ac.signal});const j=await r.json();if(!r.ok)throw new Error((j.error&&j.error.message)||('Error '+r.status));list=j.models||[]}catch(e){if(/key|API|permission|401|403/i.test(e.message))throw e;return S.ai.model||'gemini-flash-latest'}
@@ -1869,5 +1869,45 @@ function errType(s,given){const c=lw(s.o?s.o[s.k]:(s.m||s.tgt||'')),g=lw(given),
 const _resE=result;result=function(s,ok,c){if(!ok&&s&&R&&R.mode!=='exam'){const ty=errType(s,LASTANS),E2=ERRT[ty]||ERRT.general,n=S.jseen&&s.key?(S.jseen[s.key]||0):0;
   const joke=(s.j&&n===0)?s.j:(S.humor>0?pickNR(E2.j):'');s={...s,j:[joke,E2.t?('Tip: '+E2.t):''].filter(Boolean).join(' ')||pickBad()}}
  LASTANS='';return _resE(s,ok,c)};
+
+
+// ===== v1.4.0: cupo de IA gratis (servidor ORUS) =====
+const ORUS_PROXY='https://orus-ai.bunny67501.workers.dev';
+S.dev=S.dev||('d'+Math.random().toString(36).slice(2)+Date.now().toString(36));save();
+const useProxy=()=>!(S.ai&&S.ai.key)&&!!ORUS_PROXY&&!/__PROXY/.test(ORUS_PROXY);
+let QLEFT=null,QLIM=null;
+const _hasAI=hasAI;hasAI=function(){return _hasAI()||useProxy()};
+const _fetch=window.fetch.bind(window);
+window.fetch=async function(input,init){let u=typeof input==='string'?input:(input&&input.url)||'';
+ if(useProxy()&&u.startsWith('https://generativelanguage.googleapis.com/')){
+  if(/tts/.test(u))return new Response(JSON.stringify({error:{message:'La voz de Gemini requiere tu propia clave'}}),{status:400});
+  const nu=ORUS_PROXY.replace(/\/$/,'')+u.replace('https://generativelanguage.googleapis.com','').replace(/\?.*$/,'');
+  const h=new Headers((init&&init.headers)||{});h.delete('x-goog-api-key');h.set('x-orus-user',(typeof USER!=='undefined'&&USER&&USER.uid)||S.dev);
+  const r=await _fetch(nu,Object.assign({},init,{headers:h}));const l=r.headers.get('X-Orus-Left');if(l!==null){QLEFT=+l;QLIM=+(r.headers.get('X-Orus-Limit')||0);updQuota()}
+  return r}
+ return _fetch(input,init)};
+// sin carrera de modelos con el cupo compartido (cada intento gastaría cupo)
+const _gemQ=gemini;gemini=function(contents,sys,json,model,limit){if(useProxy())return _gemSlow(contents,sys,json,model,Math.max(limit||0,30000));return _gemQ(contents,sys,json,model,limit)};
+let quotaMsg=function(e){const m=String(e&&e.message||e);if(/ORUS_QUOTA/.test(m))return 'Se acabaron tus mensajes de IA gratis de hoy. Vuelven mañana, o pega tu propia clave gratis de Gemini en Ajustes para tener más.';if(/ORUS_BUSY/.test(m))return 'ORUS tiene mucha demanda ahora. Intenta en unos minutos, o usa tu propia clave de Gemini en Ajustes.';return null}
+function updQuota(){const t=useProxy()&&QLEFT!==null?`IA gratis hoy: ${QLEFT}/${QLIM} mensajes`:'';document.querySelectorAll('.qbadge').forEach(b=>{b.textContent=t;b.style.display=t?'':'none'})}
+async function loadQuota(){if(!useProxy())return;try{const r=await _fetch(ORUS_PROXY.replace(/\/$/,'')+'/quota',{headers:{'x-orus-user':(typeof USER!=='undefined'&&USER&&USER.uid)||S.dev}});const j=await r.json();QLEFT=j.left;QLIM=j.limit;updQuota()}catch(e){}}
+const _sayQ=say;say=function(parts,after,mood){if(typeof parts==='string'){const q=quotaMsg(parts.replace(/^.*?: /,''));if(q&&/ORUS_(QUOTA|BUSY)/.test(parts))return _sayQ(q,after||'idle','wink')}return _sayQ(parts,after,mood)};
+const _chatQ=chatScreen;chatScreen=function(){_chatQ();const h=P.querySelector('.sub');if(h&&useProxy()){h.insertAdjacentHTML('afterend','<div class="qbadge note" style="color:var(--page-gold);font-size:12px;margin:-6px 0 10px"></div>');loadQuota()}};
+const _setQ=settingsPage;settingsPage=function(){_setQ();const k=$('aiKey');if(!k)return;const c=k.closest('.rcard');if(!c)return;
+ c.querySelector('h4').insertAdjacentHTML('afterend',`<div class="read" style="border-color:${useProxy()?'var(--page-ok)':'var(--page-line)'};font-size:13px;margin:6px 0 10px">${useProxy()?'✓ La IA ya funciona gratis con el cupo de ORUS: <b class="qbadge"></b><br><span style="color:var(--page-mut)">Si pegas tu propia clave, tendrás tu propio cupo (mucho más grande) y la voz natural de Gemini.</span>':'Estás usando tu propia clave de Gemini.'}</div>`);loadQuota()};
+// mensajes de error amables en las funciones con IA
+const _toast=toast;toast=function(m){const q=quotaMsg(m);return _toast(q||m)};
+document.addEventListener('DOMContentLoaded',loadQuota);setTimeout(loadQuota,1500);
+
+
+// ===== botón "Conectar mi clave" cuando se acaba el cupo =====
+function openKeySetup(){settingsPage();setTimeout(()=>{const k=$('aiKey');if(!k)return;const c=k.closest('.rcard');const d=c&&c.querySelector('details');if(d)d.open=true;c.scrollIntoView({behavior:'smooth',block:'center'});k.focus();c.style.boxShadow='0 0 0 2px var(--page-cyan)';setTimeout(()=>c.style.boxShadow='',2500)},150)}
+let QPROMPT=0;
+function quotaPrompt(busy){if(Date.now()-QPROMPT<4000)return;QPROMPT=Date.now();let c=$('qPrompt');if(c)c.remove();c=document.createElement('div');c.id='qPrompt';
+ c.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:60;max-width:440px;width:calc(100% - 32px);background:#0b101b;border:1.5px solid rgba(95,140,255,.55);border-radius:16px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.6)';
+ c.innerHTML=`<div style="color:#fff;font-weight:700;margin-bottom:4px">${busy?'ORUS tiene mucha demanda ahora':'Se acabaron tus mensajes de IA de hoy'}</div><div style="font-size:13px;color:var(--page-txt);line-height:1.5">${busy?'Intenta en unos minutos.':'Vuelven a las 12:00 a. m.'} Con tu propia clave gratis de Gemini tienes mucho más cupo y la voz natural. Las lecciones y los juegos siguen funcionando igual.</div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn" id="qpGo" style="margin:0;flex:1">Conectar mi clave</button><button class="btn ghost" id="qpNo" style="margin:0">Ahora no</button></div>`;
+ document.body.appendChild(c);$('qpGo').onclick=()=>{c.remove();openKeySetup()};$('qpNo').onclick=()=>c.remove();setTimeout(()=>{if(c.isConnected)c.remove()},20000)}
+const _qm=quotaMsg;quotaMsg=function(e){const m=String(e&&e.message||e);if(/ORUS_QUOTA/.test(m))setTimeout(()=>quotaPrompt(false),300);else if(/ORUS_BUSY/.test(m))setTimeout(()=>quotaPrompt(true),300);return _qm(e)};
+const _fQ=window.fetch;window.fetch=async function(i,o){const r=await _fQ(i,o);try{if(r.status===429&&useProxy()&&String(typeof i==='string'?i:i.url).startsWith(ORUS_PROXY.replace(/\/$/,''))){r.clone().json().then(j=>quotaMsg(j&&j.error&&j.error.message||'')).catch(()=>{})}}catch(e){}return r};
 
 chrome();</script></body></html>
