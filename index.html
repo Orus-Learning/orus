@@ -69,7 +69,7 @@
   <button class="nav" id="bReview"><span class="i">↻</span><span class="t">Repaso</span><span class="badge" id="rc"></span></button>
   <button class="nav" id="bProg"><span class="i">📊</span><span class="t">Progreso</span></button>
   <button class="nav" id="bCfg"><span class="i">⚙️</span><span class="t">Ajustes</span></button>
-  <div class="foot"><a href="privacidad.html" target="_blank" style="color:var(--page-mut)">Privacidad</a> · ORUS Learning v1.2.0</div>
+  <div class="foot"><a href="privacidad.html" target="_blank" style="color:var(--page-mut)">Privacidad</a> · ORUS Learning v1.3.0</div>
  </nav>
  <section class="mid">
   <div id="main">
@@ -982,16 +982,16 @@ btn('🔊 Escuchar',()=>en(s.sp),'ghost');say([['Mira esta tabla. Se dice así:'
 if(s.t==='c'){const box=document.createElement('div');P.appendChild(box);const hide=help?pick(s.o.map((_,k)=>k).filter(k=>k!==s.k)):-1;
 const BT=[];shuffle(s.o.map((_,k)=>k)).forEach(k=>{const o=s.o[k];const b=document.createElement('button');BT[k]=b;b.className='opt';b.textContent=o;if(k===hide)b.style.display='none';b.onclick=()=>{box.querySelectorAll('.opt').forEach(x=>x.onclick=null);
 if(R.mode!=='exam')BT[s.k].classList.add('ok');b.classList.add(k===s.k?'ok':'bad');
-const c=s.o[s.k];const full=s.q.includes('___')?s.q.replace(/ \(.*?\)/g,'').replace(/^.*→ /,'').replace('___',c):null;
+LASTANS=s.o[k];const c=s.o[s.k];const full=s.q.includes('___')?s.q.replace(/ \(.*?\)/g,'').replace(/^.*→ /,'').replace('___',c):null;
 result(s,k===s.k,full&&isEn(full)?full:(k!==s.k?'#'+c:null));cont()};box.appendChild(b)});
 if(hide>=0)say('Te noto con dificultades, así que quité una opción.','think');else if(!s.l&&!s.r)set('think','¿Cuál es la correcta?');return}
 if(s.t==='w'){P.insertAdjacentHTML('beforeend',`<input type="text" id="w" placeholder="Escribe en inglés..." autocomplete="off"><div class="fb" id="fb"></div>`);const w=$('w');w.focus();
 if(help)fb('Pista: empieza con "'+s.m.split(' ').slice(0,2).join(' ')+'..."',1,'var(--page-cyan)');
-const ck=()=>{if(!w.value.trim()||w.disabled)return;b.remove();w.disabled=true;const ok=s.ans.includes(norm(w.value));if(R.mode!=='exam')fb((ok?'✓ ':'→ ')+s.m,ok);result(s,ok,s.m);cont()};
+const ck=()=>{if(!w.value.trim()||w.disabled)return;b.remove();w.disabled=true;LASTANS=w.value;const ok=s.ans.includes(norm(w.value));if(R.mode!=='exam')fb((ok?'✓ ':'→ ')+s.m,ok);result(s,ok,s.m);cont()};
 const b=btn('Comprobar',ck);w.onkeydown=e=>{if(e.key==='Enter')ck()};set('think','Escribe tu respuesta.');return}
 if(s.t==='o'){const words=s.m.split(' ');let bl=[];P.insertAdjacentHTML('beforeend',`<div class="slot" id="slot"></div><div class="bank" id="bank"></div><div class="fb" id="fb"></div>`);
 const draw=()=>{const sl=$('slot');sl.innerHTML='';bl.forEach((x,k)=>{const c=document.createElement('button');c.className='chip';c.textContent=x.w;c.onclick=()=>{bl.splice(k,1);x.b.style.display='';draw()};sl.appendChild(c)});
-if(bl.length===words.length){const ok=bl.map(x=>x.w).join(' ')===s.m;P.querySelectorAll('.chip').forEach(c=>c.onclick=null);if(R.mode!=='exam')fb((ok?'✓ ':'→ ')+s.m,ok);
+if(bl.length===words.length){LASTANS=bl.map(x=>x.w).join(' ');const ok=LASTANS===s.m;P.querySelectorAll('.chip').forEach(c=>c.onclick=null);if(R.mode!=='exam')fb((ok?'✓ ':'→ ')+s.m,ok);
 result({...s,j:s.j||'El orden de las palabras se te revolvió como licuadora.'},ok,s.m);cont()}};
 shuffle(words).forEach(w=>{const b=document.createElement('button');b.className='chip';b.textContent=w;b.onclick=()=>{if(b.style.display==='none')return;b.style.display='none';bl.push({w,b});draw()};$('bank').appendChild(b)});
 set('think','Toca las palabras en orden.');return}
@@ -1789,14 +1789,14 @@ S.piper=Object.assign({on:false,es:'es_MX-claude-high',en:'en_US-kristin-medium'
 const PVOICES={es:[['es_MX-claude-high','Claude · México (calidad alta)'],['es_MX-ald-medium','Ald · México']],en:[['en_US-kristin-medium','Kristin · EE. UU. (tono más agudo)'],['en_US-john-medium','John · EE. UU. (tono más grave)']]};
 let TTSMOD=null;async function ttsLib(){if(!TTSMOD)TTSMOD=await import('https://cdn.jsdelivr.net/npm/@diffusionstudio/vits-web/+esm');return TTSMOD}
 const PCACHE=new Map();let PQ=0,PFAIL=false;
-const usePiper=l=>!PFAIL&&S.piper.on&&!!S.piper.ready[S.piper[l]];
+let usePiper=l=>!PFAIL&&S.piper.on&&!!S.piper.ready[S.piper[l]];
 const pClean=(s,l)=>fixName(String(s)).replace(/\bXP\b/g,l==='en'?'experience':'experiencia').replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu,'').trim();
 async function piperWav(text,l){const id=S.piper[l],k=id+'|'+text;if(PCACHE.has(k))return PCACHE.get(k);const t=await ttsLib();const w=await t.predict({text,voiceId:id});const u=URL.createObjectURL(w);PCACHE.set(k,u);
  if(PCACHE.size>80){const f=PCACHE.keys().next().value;URL.revokeObjectURL(PCACHE.get(f));PCACHE.delete(f)}return u}
 async function piperSay(parts,after,rate){const my=++PQ;const items=parts.map(p=>[pClean(p[0],p[1]),p[1]]).filter(p=>p[0]);if(!items.length)return set(after||'idle');
  const jobs=items.map(p=>piperWav(p[0],p[1]));let iv=setInterval(()=>{pulse=Math.max(pulse,.4+Math.random()*.5)},120);
  try{for(let i=0;i<jobs.length;i++){const url=await jobs[i];if(my!==PQ){clearInterval(iv);return}
-   await new Promise(res=>{const a=new Audio(url);aiAudio=a;a.playbackRate=rate||S.vc.rate||1.05;try{a.preservesPitch=true}catch(e){}a.onended=res;a.onerror=res;a.play().catch(res)});if(my!==PQ){clearInterval(iv);return}}}
+   await new Promise(res=>{const a=new Audio(url);aiAudio=a;a.playbackRate=1;a.onended=res;a.onerror=res;a.play().catch(res)});if(my!==PQ){clearInterval(iv);return}}}
  catch(e){clearInterval(iv);if(my!==PQ)return;PFAIL=true;toast('La voz sin internet falló; uso la voz del navegador.');return _sayP2(parts,after)}
  clearInterval(iv);if(my===PQ)set(after||'idle')}
 try{const _cancelP=speechSynthesis.cancel.bind(speechSynthesis);speechSynthesis.cancel=()=>{PQ++;try{if(aiAudio)aiAudio.pause()}catch(e){}_cancelP()}}catch(e){}
@@ -1813,12 +1813,12 @@ const _set7=settingsPage;settingsPage=function(){_set7();const c=document.create
  const opt=l=>PVOICES[l].map(v=>`<option value="${v[0]}" ${S.piper[l]===v[0]?'selected':''}>${v[1]}${S.piper.ready[v[0]]?' ✓':''}</option>`).join('');
  c.innerHTML=`<h4>Voz natural sin internet <span style="font-size:11px;color:var(--page-gold);font-weight:700;margin-left:6px">NUEVO</span></h4>
  <div class="sub" style="margin-bottom:0">Descarga una voz natural una sola vez y ORUS sonará igual de bien en cualquier navegador (Firefox, Opera, Chrome, Edge), incluso sin internet. Cada voz pesa entre 60 y 115 MB.</div>
- <label class="chk" style="margin-top:12px"><input type="checkbox" id="pOn"> Usar la voz sin internet</label>
+ <label>¿Cuándo usarla?</label><select id="pMode"><option value="auto">Solo como respaldo (sin internet o navegador sin voz natural)</option><option value="always">Siempre</option><option value="off">Nunca</option></select><input type="checkbox" id="pOn" style="display:none">
  <label>Voz en español</label><select id="pEs">${opt('es')}</select><label>Voz en inglés</label><select id="pEn">${opt('en')}</select>
  <div class="mb" style="margin-top:12px;display:none" id="pBarW"><i id="pBar" style="width:0%;background:var(--page-cyan)"></i></div><div class="note" id="pSt" style="margin-top:8px;font-size:12px;color:var(--page-mut)"></div><div id="pB"></div>`;
  const vc=$('vEn')&&$('vEn').closest('.rcard');if(vc)vc.after(c);else P.appendChild(c);
  const st=()=>{const r=['es','en'].every(l=>S.piper.ready[S.piper[l]]);$('pSt').textContent=r?(S.piper.on?'✓ Voces descargadas y activas.':'✓ Voces descargadas. Activa la casilla para usarlas.'):'Las voces elegidas todavía no se han descargado.';return r};
- $('pOn').checked=S.piper.on;st();
+ $('pOn').checked=S.piper.on;$('pMode').value=S.piper.mode||'auto';$('pMode').onchange=()=>{S.piper.mode=$('pMode').value;S.piper.on=S.piper.mode!=='off';PFAIL=false;save();st()};st();
  $('pOn').onchange=()=>{if($('pOn').checked&&!st()){$('pOn').checked=false;return toast('Primero descarga las voces con el botón de abajo.')}S.piper.on=$('pOn').checked;PFAIL=false;save();st();if(S.piper.on)say([['¡Así sueno ahora, sin internet!','es'],['Nice to meet you!','en']],'idle','happy')};
  $('pEs').onchange=()=>{S.piper.es=$('pEs').value;save();st()};$('pEn').onchange=()=>{S.piper.en=$('pEn').value;save();st()};
  const db=btn('Descargar voces',async()=>{db.disabled=true;$('pBarW').style.display='';try{await piperDownload((l,p)=>{const pc=p&&p.total?Math.round(p.loaded*100/p.total):0;$('pBar').style.width=pc+'%';$('pSt').textContent=`Descargando voz en ${l==='es'?'español':'inglés'}… ${pc}%`});
@@ -1826,5 +1826,48 @@ const _set7=settingsPage;settingsPage=function(){_set7();const c=document.create
   catch(e){$('pSt').textContent='No se pudo descargar: '+e.message;$('pBarW').style.display='none'}finally{db.disabled=false}},'',$('pB'));
  btn('Escuchar',()=>{if(!st())return toast('Descarga las voces primero.');const was=S.piper.on;S.piper.on=true;say([['Hola, soy Orus. Vamos a aprender juntos.','es'],['Hello! I am Orus.','en']],'idle','happy');S.piper.on=was},'ghost',$('pB'))};
 (function(){const ua=navigator.userAgent;if((/firefox/i.test(ua)||/OPR\/|Opera|OPX/i.test(ua))&&!S.piper.on&&!sessionStorage.getItem('orusPip')){sessionStorage.setItem('orusPip','1');setTimeout(()=>toast('Consejo: en Ajustes → "Voz natural sin internet" puedes descargar una voz natural que funciona en este navegador.'),8000)}})();
+
+
+// ===== v1.2.1: voz sin internet solo como respaldo =====
+PVOICES.es=PVOICES.es.filter(v=>v[0]!=='es_MX-ald-medium');if(S.piper.es==='es_MX-ald-medium'){S.piper.es='es_MX-claude-high';save()}
+if(S.piper.mode===undefined){S.piper.mode='auto';save()}
+const goodVoice=l=>voces.some(v=>v.lang.toLowerCase().startsWith(l)&&vs(v)>=6);
+const _usePiperOld=usePiper;
+usePiper=function(l){if(PFAIL||!S.piper.ready[S.piper[l]])return false;if(S.piper.mode==='always')return true;if(S.piper.mode==='off')return false;
+ return !navigator.onLine||!goodVoice(l)};
+
+
+// ===== v1.3.0: chistes y correcciones según el tipo de error (sin IA) =====
+let LASTANS='';
+const ERRT={
+ tobe:{j:['El verbo "to be" te hizo una zancadilla.','"Am, is, are"... los trillizos más confundidos del inglés.','Ese "to be" se fue de vacaciones sin avisar.'],t:'Recuerda: I am · he, she, it is · you, we, they are.'},
+ thirds:{j:['A esa "s" la dejaste sola y triste.','Con he, she o it el verbo pide su "s" de regalo... y se la quitaste.','La "s" de la tercera persona está haciendo berrinche.'],t:'Con he, she o it, el verbo en presente lleva -s: she works, he plays.'},
+ plural:{j:['Uno o muchos... ¡el inglés también cuenta!','Le faltó su "s" de plural, como calcetín sin pareja.','Ese plural quedó a medias.'],t:'Para más de uno, casi siempre se agrega -s o -es.'},
+ article:{j:['"A" y "an" se pelearon por esa palabra.','Ese artículo se tropezó con la vocal.','El "an" quería entrar y le cerraste la puerta.'],t:'"An" va antes de sonido de vocal (an apple); "a" antes de consonante (a book).'},
+ irregular:{j:['¡Uy! Ese verbo es rebelde y no acepta "-ed".','Le pusiste "-ed" a un verbo irregular... ¡se ofendió!','Ese verbo tiene su propio pasado, como los famosos.'],t:'Los verbos irregulares tienen forma propia en pasado: go → went, eat → ate.'},
+ past:{j:['Eso ya pasó... ¡el verbo también tiene que irse al pasado!','Tu verbo se quedó en el presente, viendo el pasado desde lejos.','Máquina del tiempo descompuesta: el verbo no viajó.'],t:'Si la acción ya terminó (yesterday, last week), usa el pasado.'},
+ tense:{j:['Se te cruzaron los tiempos verbales como cables.','Ese tiempo verbal llegó a la fiesta equivocada.','Mi reloj interno dice que ese tiempo no era.'],t:'Fíjate en las pistas de tiempo: yesterday, now, tomorrow, since, if...'},
+ prep:{j:['Las preposiciones son traviesas: in, on, at se esconden.','Esa preposición se fue a otra frase.','In, on, at... el trío que nos confunde a todos.'],t:'Las preposiciones se aprenden en bloque: at night, on Monday, in July.'},
+ order:{j:['Las palabras se revolvieron como licuadora.','Buen intento, pero las palabras hicieron fila desordenada.','Esa oración quedó como rompecabezas.'],t:'En inglés el orden suele ser: sujeto + verbo + complemento.'},
+ meaning:{j:['Esa palabra significaba otra cosa... ¡plot twist!','Casi, pero esa palabra tiene otro trabajo.','Le cambiaste el significado como disfraz.'],t:'Intenta asociar la palabra con una imagen; se recuerda mejor.'},
+ listen:{j:['Mis bocinas y tus oídos no se pusieron de acuerdo.','Creo que escuchaste a mi primo, no a mí.','Esa se escuchó parecido, ¡pero no era!'],t:'Usa el botón "Lento" para escucharlo otra vez con calma.'},
+ spelling:{j:['¡Casi perfecto! Solo se escapó una letra.','La idea está bien, la ortografía se fue de paseo.','Un detalle de letras y listo.'],t:'Revisa la ortografía letra por letra; la idea era correcta.'},
+ general:{j:['Uy, esa no era, pero vas bien.','Respuesta creativa... pero no.','Hasta los nativos fallan en esa.'],t:''}};
+const lw=x=>String(x||'').toLowerCase().replace(/[^a-z' ]/g,'').trim();
+function errType(s,given){const c=lw(s.o?s.o[s.k]:(s.m||s.tgt||'')),g=lw(given),q=lw(s.q);
+ if(s.t==='o')return 'order';if(s.l&&s.t==='c')return 'listen';
+ if(s.o&&/[áéíóúñ]|significa|qué color|cuál/i.test((s.q||'')+(s.o[s.k]||'')))return 'meaning';
+ const set3=['am','is','are','was','were'];if(set3.includes(c)&&set3.includes(g))return 'tobe';
+ if(['a','an'].includes(c)&&['a','an','the a'].includes(g))return 'article';
+ if(/(goed|eated|buyed|seed|drinked|maked|taked|runned|writed|flyed|comed|thinked)\b/.test(g))return 'irregular';
+ if(g&&c&&(c===g+'s'||c===g+'es'||g===c+'s'||g===c+'es')){return /\b(he|she|it)\b/.test(q)||/^[A-Z][a-z]+ ___/.test(s.q||'')?'thirds':'plural'}
+ const preps=['in','on','at','for','of','to','since','from','with','by','under','between'];if(preps.includes(c)&&preps.includes(g))return 'prep';
+ if(/(ed|went|ate|saw|had|did|was|were)$/.test(c)&&!/(ed|went|ate|saw|had|did)$/.test(g)&&/yesterday|last|ago/.test(q))return 'past';
+ if(/\b(will|would|had|have|has|been|going)\b/.test(c+' '+g))return 'tense';
+ if(s.t==='w'&&g&&c&&sim(g,c)>=.8)return 'spelling';
+ return 'general'}
+const _resE=result;result=function(s,ok,c){if(!ok&&s&&R&&R.mode!=='exam'){const ty=errType(s,LASTANS),E2=ERRT[ty]||ERRT.general,n=S.jseen&&s.key?(S.jseen[s.key]||0):0;
+  const joke=(s.j&&n===0)?s.j:(S.humor>0?pickNR(E2.j):'');s={...s,j:[joke,E2.t?('Tip: '+E2.t):''].filter(Boolean).join(' ')||pickBad()}}
+ LASTANS='';return _resE(s,ok,c)};
 
 chrome();</script></body></html>
