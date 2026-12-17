@@ -2,6 +2,8 @@
 <html lang="es"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ORUS Learning</title>
+<link rel="preconnect" href="https://orus-ai.bunny67501.workers.dev" crossorigin>
+<link rel="preconnect" href="https://generativelanguage.googleapis.com" crossorigin>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="icon-192.png">
@@ -57,6 +59,8 @@
 .newsC .ni{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--page-line);font-size:13px;line-height:1.45;color:var(--page-txt)}.newsC .ni:first-of-type{border-top:0;padding-top:0}
 .newsC .ni .tg{flex:0 0 auto;font-size:10px;font-weight:800;letter-spacing:1px;padding:2px 7px;border-radius:6px;height:fit-content;margin-top:2px}
 .newsC .tg.new{background:rgba(61,220,151,.15);color:var(--page-ok)}.newsC .tg.soon{background:rgba(255,200,87,.15);color:var(--page-gold)}.newsC .tg.info{background:rgba(95,212,255,.15);color:var(--page-cyan)}
+.fadein{animation:pgin .2s ease-out}@keyframes pgin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.msg.live:after{content:'▍';color:var(--page-cyan);animation:tp 1s steps(2) infinite;margin-left:2px}
 @keyframes ring{0%{transform:scale(.9);opacity:.9}100%{transform:scale(1.35);opacity:0}}@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}@media(max-width:440px){.games{grid-template-columns:1fr}.brk{grid-template-columns:repeat(3,1fr)}}@media (prefers-reduced-motion:reduce){.mini .o,.node.cur::after{animation:none}}</style></head><body>
 <div id="toast"></div>
 
@@ -69,7 +73,7 @@
   <button class="nav" id="bReview"><span class="i">↻</span><span class="t">Repaso</span><span class="badge" id="rc"></span></button>
   <button class="nav" id="bProg"><span class="i">📊</span><span class="t">Progreso</span></button>
   <button class="nav" id="bCfg"><span class="i">⚙️</span><span class="t">Ajustes</span></button>
-  <div class="foot"><a href="privacidad.html" target="_blank" style="color:var(--page-mut)">Privacidad</a> · ORUS Learning v1.4.0</div>
+  <div class="foot"><a href="privacidad.html" target="_blank" style="color:var(--page-mut)">Privacidad</a> · ORUS Learning v1.5.0</div>
  </nav>
  <section class="mid">
   <div id="main">
@@ -1881,7 +1885,7 @@ const _fetch=window.fetch.bind(window);
 window.fetch=async function(input,init){let u=typeof input==='string'?input:(input&&input.url)||'';
  if(useProxy()&&u.startsWith('https://generativelanguage.googleapis.com/')){
   if(/tts/.test(u))return new Response(JSON.stringify({error:{message:'La voz de Gemini requiere tu propia clave'}}),{status:400});
-  const nu=ORUS_PROXY.replace(/\/$/,'')+u.replace('https://generativelanguage.googleapis.com','').replace(/\?.*$/,'');
+  const nu=ORUS_PROXY.replace(/\/$/,'')+u.replace('https://generativelanguage.googleapis.com','').replace(/([?&])key=[^&]*&?/,'$1').replace(/[?&]$/,'');
   const h=new Headers((init&&init.headers)||{});h.delete('x-goog-api-key');h.set('x-orus-user',(typeof USER!=='undefined'&&USER&&USER.uid)||S.dev);
   const r=await _fetch(nu,Object.assign({},init,{headers:h}));const l=r.headers.get('X-Orus-Left');if(l!==null){QLEFT=+l;QLIM=+(r.headers.get('X-Orus-Limit')||0);updQuota()}
   return r}
@@ -1909,5 +1913,58 @@ function quotaPrompt(busy){if(Date.now()-QPROMPT<4000)return;QPROMPT=Date.now();
  document.body.appendChild(c);$('qpGo').onclick=()=>{c.remove();openKeySetup()};$('qpNo').onclick=()=>c.remove();setTimeout(()=>{if(c.isConnected)c.remove()},20000)}
 const _qm=quotaMsg;quotaMsg=function(e){const m=String(e&&e.message||e);if(/ORUS_QUOTA/.test(m))setTimeout(()=>quotaPrompt(false),300);else if(/ORUS_BUSY/.test(m))setTimeout(()=>quotaPrompt(true),300);return _qm(e)};
 const _fQ=window.fetch;window.fetch=async function(i,o){const r=await _fQ(i,o);try{if(r.status===429&&useProxy()&&String(typeof i==='string'?i:i.url).startsWith(ORUS_PROXY.replace(/\/$/,''))){r.clone().json().then(j=>quotaMsg(j&&j.error&&j.error.message||'')).catch(()=>{})}}catch(e){}return r};
+
+
+// ===== v1.5.0: respuestas en vivo (streaming) y más fluidez =====
+async function geminiStream(contents,sys,onText,limit){
+ const viaP=useProxy();if(!viaP&&S.ai.auto!==false)await findModel().catch(()=>{});
+ const m=viaP?'gemini-flash-lite-latest':(S.ai.model||'gemini-flash-lite-latest');
+ const body={contents:(contents||[]).map(c=>({role:c.role||'user',parts:c.parts})),generationConfig:{temperature:.8,maxOutputTokens:500}};
+ if(sys)body.systemInstruction={parts:[{text:sys}]};
+ const go=async(think)=>{const b=JSON.parse(JSON.stringify(body));if(think&&!viaP)b.generationConfig.thinkingConfig=/gemini-3/.test(m)?{thinkingLevel:'low'}:{thinkingBudget:0};
+  return fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:streamGenerateContent?alt=sse`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':S.ai.key||''},body:JSON.stringify(b),signal:ac.signal})};
+ const ac=new AbortController(),to=setTimeout(()=>ac.abort(),limit||25000);
+ try{let r=await go(!S.ai.noThink);
+  if(r.status===400&&!viaP&&!S.ai.noThink){const j=await r.clone().json().catch(()=>({}));if(/think/i.test((j.error||{}).message||'')){S.ai.noThink=true;save();r=await go(false)}}
+  if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error((j.error&&j.error.message)||('Error '+r.status))}
+  const rd=r.body.getReader(),dec=new TextDecoder();let buf='',full='';
+  for(;;){const {done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
+   while((i=buf.indexOf('\n'))>=0){const line=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!line.startsWith('data:'))continue;
+    try{const j=JSON.parse(line.slice(5));const tx=(((j.candidates||[])[0]||{}).content||{parts:[]}).parts.map(x=>x.text||'').join('');if(tx){full+=tx;onText(full)}}catch(e){}}}
+  return full}finally{clearTimeout(to)}}
+// voz que empieza a hablar con la primera frase
+function speakNow(txt,l){if(!txt.trim()||!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(txt);const v=vfor(l);if(v){u.voice=v;u.lang=v.lang}else u.lang=l==='en'?'en-US':'es-MX';
+ u.rate=l==='en'?enRate():1.12;u.onboundary=()=>pulse=Math.max(pulse,.7);u.onstart=()=>{if(state!=='talk')set('talk')};u.onend=()=>{setTimeout(()=>{if(!speechSynthesis.speaking&&!speechSynthesis.pending&&state==='talk')set('idle')},80)};speechSynthesis.speak(u)}
+function liveSpeaker(){let used=0;const piper=['es','en'].some(l=>usePiper(l));
+ return{piper,feed(text,final){if(piper)return;const rest=text.slice(used);const re=/[^.!?…]+[.!?…]+["')\]]*\s+/g;let m,last=0;
+  while((m=re.exec(rest)))last=m.index+m[0].length;if(final)last=rest.length;const chunk=rest.slice(0,last);used+=last;
+  if(chunk.trim())splitLang(chunk,'en').forEach(p=>speakNow(p[0],p[1]))}}}
+const parseLive=full=>{const cut=full.search(/\n?\s*(##|@@)/);const reply=(cut>=0?full.slice(0,cut):full).trim();
+ const corr=((full.match(/##\s*([^\n@]*)/)||[])[1]||'').trim(),fact=((full.match(/@@\s*([^\n#]*)/)||[])[1]||'').trim();return{reply,corr,fact}};
+const HELLO={A1:['Hi{n}! I am Orus. How are you today?','Hello{n}! Nice to see you. What is your name?','Hi{n}! What is your favorite color?'],A2:['Hi{n}! What did you do yesterday?','Hello{n}! What are you going to do this weekend?','Hi{n}! What is your favorite food?'],
+ B1:['Hey{n}! Have you ever traveled to another country?','Hi{n}! What is something you are learning these days?','Hello{n}! Tell me about your typical day.'],B2:['Hi{n}! If you could live anywhere, where would it be and why?','Hey{n}! What is the best advice you have ever received?','Hello{n}! What do you think about working from home?'],
+ C1:['Hi{n}! What is a skill you wish you had mastered earlier?','Hello{n}! What book or series has changed the way you think?','Hey{n}! How do you usually deal with stress?'],C2:['Hey{n}! What is an opinion you hold that most people would disagree with?','Hi{n}! If you could rewrite one moment in history, which would it be?','Hello{n}! What makes a joke truly funny, in your view?']};
+chatScreen=function(){showMain('page');nav('bChat');const tok=++CHATTOK;
+ if(!hasAI()){P.innerHTML=`<h2>Conversa libremente con ORUS</h2><div class="read">Para conversar de cualquier tema, ORUS necesita conectarse a Gemini.</div>`;btn('Ir a Ajustes',settingsPage,'block');return say('Para conversar necesito conectarme a Gemini.','idle','wink')}
+ P.innerHTML=`<h2>Conversa libremente</h2><div class="sub">Habla o escribe en ${langName(S.target)}. ORUS se adapta a tu nivel (${curLevel()}) y te corrige con humor.</div>${useProxy()?'<div class="qbadge note" style="color:var(--page-gold);font-size:12px;margin:-6px 0 10px"></div>':''}<div class="chat" id="chat"></div><input type="text" id="ci" placeholder="Escribe en inglés..." autocomplete="off"><div id="cb"></div>`;
+ loadQuota();const box=$('chat'),alive=()=>tok===CHATTOK&&document.body.contains(box);
+ const add=(who,txt,cor)=>{const d=document.createElement('div');d.className='msg '+who;d.textContent=txt;if(cor){const c=document.createElement('span');c.className='cor';c.textContent=cor;d.appendChild(c)}box.appendChild(d);box.scrollTop=box.scrollHeight;return d};
+ CHAT.forEach(m=>{if(!m.hide)add(m.role==='user'?'me':'or',m.parts[0].text,m.cor)});
+ const sys=persona()+` Estás en UNA conversación libre continua para practicar; responde a lo último que dijo el estudiante. Formato (texto plano, sin JSON ni markdown): primero tu respuesta en ${langName(S.target)}, natural, de 1 a 3 frases cortas, adaptada al nivel, terminando con una pregunta. Si el último mensaje del estudiante tuvo errores, agrega al final una línea nueva que empiece con "##" y explica el error en ${langName(S.native)} en una frase${S.humor?' con humor':''}, con la forma correcta. Si reveló un dato personal nuevo, agrega otra línea que empiece con "@@" y resume el dato en español. Si no hay error ni dato, no agregues esas líneas.`;
+ const finish=(d,r)=>{d.classList.remove('live');d.textContent=r.reply;if(r.corr){const c=document.createElement('span');c.className='cor';c.textContent=r.corr;d.appendChild(c)}box.scrollTop=box.scrollHeight};
+ const send=async v=>{v=(v||'').trim();if(!v||CHATBUSY)return;CHATBUSY=true;$('ci').value='';stopVoice();add('me',v);CHAT.push({role:'user',parts:[{text:v}]});set('think','...');
+  const d=add('or','ORUS está escribiendo…');d.classList.add('typing');const sp=liveSpeaker();let got=false;
+  try{const full=await geminiStream(CHAT.slice(-12),sys,txt=>{if(!alive())return;const r=parseLive(txt);if(!r.reply)return;if(!got){got=true;d.classList.remove('typing');d.classList.add('live')}d.textContent=r.reply;box.scrollTop=box.scrollHeight;sp.feed(r.reply,false)});
+   if(!alive())return;const r=parseLive(full);if(!r.reply)throw new Error('respuesta vacía');finish(d,r);sp.feed(r.reply,true);
+   if(sp.piper)say(r.corr?[[r.corr,'es'],[r.reply,'en']]:[[r.reply,'en']],'idle','happy');else if(r.corr)splitLang(r.corr,'es').forEach(p=>speakNow(p[0],p[1]));
+   if(r.corr&&S.humor)set('laugh');sfx(!r.corr);if(r.fact)addFact(r.fact);S.chatN=(S.chatN||0)+1;CHAT.push({role:'model',parts:[{text:r.reply}],cor:r.corr});xp(5);bump('correct');active()}
+  catch(e){const q=quotaMsg(e);if(alive()){d.remove();CHAT.pop();add('or','⚠ '+(q||e.message));say(q||'Uy, Gemini no respondió a tiempo. Intenta enviar otra vez.','idle','sad')}}
+  finally{CHATBUSY=false}};
+ btn('Enviar',()=>send($('ci').value),'',$('cb'));btn('🎤 Hablar',()=>listen(send),'ghost',$('cb'));btn('Nueva conversación',()=>{if(CHATBUSY)return;CHAT=[];chatScreen()},'ghost',$('cb'));
+ $('ci').onkeydown=e=>{if(e.key==='Enter')send($('ci').value)};$('ci').focus();
+ if(!CHAT.length){const nm=S.profile&&S.profile.name?' '+S.profile.name:'';const hi=pick(HELLO[curLevel()]||HELLO.A1).replace('{n}',nm);
+  CHAT.push({role:'user',parts:[{text:'Hi ORUS!'}],hide:1});CHAT.push({role:'model',parts:[{text:hi}]});add('or',hi);say([[hi,'en']],'idle','happy')}};
+// transición suave entre pantallas
+const _smF=showMain;showMain=function(mode){_smF(mode);if(S.a11y&&S.a11y.calm)return;const pn=$('P');if(pn){pn.classList.remove('fadein');void pn.offsetWidth;pn.classList.add('fadein')}};
 
 chrome();</script></body></html>
